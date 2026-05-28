@@ -18,7 +18,7 @@ async function sleep(ms: number) {
 export function createGeminiClient(): GeminiClient {
   const apiKey = import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.VITE_VERTEX_AI_KEY;
   // Use flash-lite: higher free-tier RPM than flash
-  const modelName = 'gemini-2.0-flash-lite';
+  const modelName = 'gemini-2.5-flash';
   const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}`;
 
   function buildBody(prompt: string) {
