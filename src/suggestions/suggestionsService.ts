@@ -2,6 +2,7 @@ import { SuggestionError } from '@/shared/errorTypes';
 import { GeminiClient } from './geminiClient';
 import { SemanticKernel, buildPlan } from './orchestrator';
 import { skillRegistry } from './kernel/skills';
+import { feloSearchService } from '@/shared/feloSearchService';
 
 // AgentDevelopKit Persona Definition
 const COACH_PERSONA = {
@@ -87,6 +88,22 @@ ${isTrainingPlan ? '請提供一個為期四週的訓練建議。' : ''}
         };
       } catch (err) {
         console.error('Service Error:', err);
+        // Felo Search fallback when Gemini is unavailable (403/429)
+        try {
+          const query = `climbing route ${req.maxGrade} ${req.style} recommendation`;
+          const results = await feloSearchService.search(query);
+          if (results.length > 0) {
+            const suggestions = results.slice(0, 3).map((r, i) => ({
+              name: r.name,
+              grade: req.maxGrade,
+              style: req.style,
+              reason: `（備用搜尋結果 ${i + 1}）${r.name}`,
+            }));
+            return { status: 'success', suggestions };
+          }
+        } catch {
+          // felo also failed
+        }
         return { status: 'error', error: 'api_error' };
       }
     },
