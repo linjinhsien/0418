@@ -11,9 +11,14 @@ export interface GeminiClient {
   completeStream(userPrompt: string, onChunk: StreamChunkCallback): Promise<string>;
 }
 
+async function sleep(ms: number) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 export function createGeminiClient(): GeminiClient {
   const apiKey = import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.VITE_VERTEX_AI_KEY;
-  const modelName = 'gemini-2.0-flash';
+  // Use flash-lite: higher free-tier RPM than flash
+  const modelName = 'gemini-2.0-flash-lite';
   const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}`;
 
   function buildBody(prompt: string) {
@@ -23,8 +28,18 @@ export function createGeminiClient(): GeminiClient {
     });
   }
 
+  async function fetchWithRetry(url: string, init: RequestInit, retries = 2): Promise<Response> {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      const res = await fetch(url, init);
+      if (res.status !== 429 || attempt === retries) return res;
+      // Exponential backoff: 2s, 4s
+      await sleep(2000 * Math.pow(2, attempt));
+    }
+    throw new Error('Max retries exceeded');
+  }
+
   async function complete(userPrompt: string): Promise<string> {
-    const response = await fetch(`${baseUrl}:generateContent?key=${apiKey}`, {
+    const response = await fetchWithRetry(`${baseUrl}:generateContent?key=${apiKey}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: buildBody(userPrompt),
@@ -37,18 +52,14 @@ export function createGeminiClient(): GeminiClient {
   }
 
   async function completeStream(userPrompt: string, onChunk: StreamChunkCallback): Promise<string> {
-    const response = await fetch(`${baseUrl}:streamGenerateContent?alt=sse&key=${apiKey}`, {
+    const response = await fetchWithRetry(`${baseUrl}:streamGenerateContent?alt=sse&key=${apiKey}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: buildBody(userPrompt),
     });
 
-    if (!response.ok || !response.body) {
-      // Fallback to non-streaming
-      const text = await complete(userPrompt);
-      onChunk(text);
-      return text;
-    }
+    if (!response.ok) throw new Error(`Gemini error: ${response.status}`);
+    if (!response.body) throw new Error('No response body');
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
@@ -57,9 +68,7 @@ export function createGeminiClient(): GeminiClient {
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-
       const chunk = decoder.decode(value, { stream: true });
-      // SSE lines: "data: {...}"
       for (const line of chunk.split('\n')) {
         if (!line.startsWith('data: ')) continue;
         const jsonStr = line.slice(6).trim();
@@ -67,13 +76,8 @@ export function createGeminiClient(): GeminiClient {
         try {
           const parsed = JSON.parse(jsonStr);
           const part = parsed.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
-          if (part) {
-            fullText += part;
-            onChunk(part);
-          }
-        } catch {
-          // skip malformed SSE line
-        }
+          if (part) { fullText += part; onChunk(part); }
+        } catch { /* skip malformed SSE line */ }
       }
     }
 
