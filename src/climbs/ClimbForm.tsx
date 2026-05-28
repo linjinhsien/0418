@@ -4,7 +4,7 @@ import { Calendar, MapPin, Tag, Type, Save, Loader2, AlertCircle } from 'lucide-
 import { climbsService } from './climbsService';
 import { ClimbInput, ClimbResult } from './types';
 import { PlaceAutocomplete } from '@/components/PlaceAutocomplete';
-import { ClimbMap } from '@/components/ClimbMap';
+import { ClimbLocationMap } from '@/components/ClimbLocationMap';
 
 const RESULTS: ClimbResult[] = ['sent', 'attempt'];
 
@@ -144,7 +144,7 @@ export default function ClimbForm({ onSaved }: { onSaved?: () => void }) {
             />
             {form.location && (
               <div className="mt-2 animate-in fade-in slide-in-from-top-2 duration-500">
-                <ClimbMap locationName={form.location} locationId={form.locationId} />
+                <ClimbLocationMap locationName={form.location} locationId={form.locationId} />
               </div>
             )}
           </div>

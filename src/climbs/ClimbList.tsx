@@ -4,7 +4,7 @@ import { Climb } from './types';
 import { useTranslation } from 'react-i18next';
 import { Calendar, MapPin, Hash, Loader2, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ClimbMap } from '@/components/ClimbMap';
+import { ClimbLocationMap } from '@/components/ClimbLocationMap';
 import { ClimbOverviewMap } from '@/components/ClimbOverviewMap';
 
 export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number }) {
@@ -142,10 +142,7 @@ export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number 
                   >
                     <div className="pt-5 mt-5 border-t border-white-10">
                       {climb.location && (
-                        <ClimbMap
-                          locationName={climb.location}
-                          locationId={climb.locationId}
-                        />
+                        <ClimbLocationMap locationName={climb.location} locationId={climb.locationId} />
                       )}
 
                       {climb.notes && (
@@ -154,17 +151,6 @@ export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number 
                           "{climb.notes}"
                         </div>
                       )}
-
-                      <div className="mt-4 flex justify-end">
-                        <a
-                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(climb.location || '')}&query_place_id=${climb.locationId}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="text-xs font-bold text-blue-400 hover:text-blue-300 bg-blue-500/10 px-4 py-2 rounded-xl border border-blue-500/20 transition-all"
-                        >
-                          在 Google 地圖中開啟
-                        </a>
                       </div>
                     </div>
                   </motion.div>
