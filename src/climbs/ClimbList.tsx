@@ -150,7 +150,6 @@ export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number 
                           <span className="absolute -top-2 left-4 px-2 bg-slate-800 text-[10px] text-slate-500 font-bold uppercase tracking-widest">心得紀錄</span>
                           "{climb.notes}"
                         </div>
-                      )}
                       </div>
                     </div>
                   </motion.div>
