@@ -22,7 +22,7 @@ const makeClimb = (overrides: Partial<Climb> = {}): Climb => ({
   id: '1',
   routeName: 'Test Route',
   grade: 'V4',
-  gradeSystem: 'V',
+  gradeSystem: 'v-scale',
   gradeWarning: false,
   date: '2026-01-01',
   result: 'sent',
