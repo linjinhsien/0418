@@ -1,23 +1,25 @@
 /**
  * Semantic Kernel-style Orchestrator
- *
- * Manages a registry of named "skills" and a simple sequential planner
- * that selects and executes skills based on the declared goal/intent.
  */
 
-// ── Skill interface ──────────────────────────────────────────────────────────
+// ── Skill interface ───────────────────────────────────────────────────────
 
 export interface SkillContext {
+  maxGrade?: string;
+  style?: string;
+  climbs?: unknown[];
+  analysis?: string;
+  planType?: string;
   [key: string]: unknown;
 }
 
-export interface Skill<TInput = SkillContext, TOutput = SkillContext> {
+export interface Skill<TInput = SkillContext, TOutput = Partial<SkillContext>> {
   name: string;
   description: string;
   run(input: TInput): Promise<TOutput>;
 }
 
-// ── Kernel ───────────────────────────────────────────────────────────────────
+// ── Kernel ────────────────────────────────────────────────────────────────
 
 export class SemanticKernel {
   private skills = new Map<string, Skill<any, any>>();
@@ -33,12 +35,9 @@ export class SemanticKernel {
     return skill;
   }
 
-  /**
-   * Sequential planner: runs a list of skill names in order,
-   * merging each output into the shared context.
-   */
+  /** Sequential planner: runs skills in order, merging output into context */
   async plan(skillNames: string[], initialContext: SkillContext): Promise<SkillContext> {
-    let ctx = { ...initialContext };
+    let ctx: SkillContext = { ...initialContext };
     for (const name of skillNames) {
       const skill = this.get(name);
       const output = await skill.run(ctx);
@@ -48,7 +47,7 @@ export class SemanticKernel {
   }
 }
 
-// ── Intent → plan mapping ────────────────────────────────────────────────────
+// ── Intent → plan mapping ─────────────────────────────────────────────────
 
 import { SuggestionIntent } from './suggestionsService';
 
@@ -63,3 +62,11 @@ export function buildPlan(intent: SuggestionIntent): string[] {
       return ['fetchHistory', 'analyzeWeakness'];
   }
 }
+
+// ── generationConfig with responseMimeType ────────────────────────────────
+
+export const GEMINI_GENERATION_CONFIG = {
+  temperature: 0.7,
+  maxOutputTokens: 2048,
+  responseMimeType: 'application/json',
+} as const;

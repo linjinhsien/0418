@@ -51,6 +51,7 @@ const en = {
     offline: 'You are offline. Connect to the internet to get AI suggestions.',
     apiError: 'Could not reach the AI service. Please try again.',
     noHistory: 'Log at least one climb before requesting suggestions.',
+    searchingFallback: 'Using fallback search service…',
     styles: {
       bouldering: 'Bouldering',
       sport: 'Sport',

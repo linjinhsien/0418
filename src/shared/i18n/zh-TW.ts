@@ -51,6 +51,7 @@ const zhTW = {
     offline: '目前離線，請連線後再取得 AI 建議。',
     apiError: '無法連線至 AI 服務，請稍後再試。',
     noHistory: '請先記錄至少一筆攀岩後再請求建議。',
+    searchingFallback: '正在使用備用搜尋服務…',
     styles: {
       bouldering: '抱石',
       sport: '運動攀岩',

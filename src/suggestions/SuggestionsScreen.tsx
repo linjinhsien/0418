@@ -68,20 +68,21 @@ export default function SuggestionsScreen() {
       
       if (result.status === 'success') {
         if (result.suggestions.length === 0) {
-          setError('AI 這次沒有產出具體建議，請再試一次。');
+          setError(t('suggestions.apiError'));
         } else {
           setSuggestions(result.suggestions);
-          setStreamText(''); // 成功解析後，隱藏流動文字，顯示精美卡片
+          setStreamText('');
         }
       } else {
-        const msgKey = result.error === 'offline' ? 'suggestions.offline'
-          : result.error === 'no_history' ? '沒有攀爬紀錄，請先去記錄一筆吧！'
+        const errorKey =
+          result.error === 'offline' ? 'suggestions.offline'
+          : result.error === 'no_history' ? 'suggestions.noHistory'
           : 'suggestions.apiError';
-        setError(typeof msgKey === 'string' && msgKey.includes('.') ? t(msgKey) : msgKey);
+        setError(t(errorKey));
       }
     } catch (err: any) {
       console.error('AI Suggestion Error:', err);
-      setError(err.message || 'AI 服務連線失敗，請檢查網路或金鑰。');
+      setError(t('suggestions.apiError'));
     } finally {
       setLoading(false);
     }

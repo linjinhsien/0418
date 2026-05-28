@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useMapsLibrary } from '@vis.gl/react-google-maps';
-import { MapPin } from 'lucide-react';
+import { MapPin, Search } from 'lucide-react';
+import { ApiTargetBlockedMapError } from '@/shared/errorTypes';
+import { feloSearchService, PlaceResult } from '@/shared/feloSearchService';
 
 interface Props {
   onPlaceSelect: (placeName: string, placeId?: string) => void;
@@ -8,9 +10,23 @@ interface Props {
   placeholder?: string;
 }
 
-export const PlaceAutocomplete = ({ onPlaceSelect, defaultValue = '', placeholder }: Props) => {
+export const PlaceAutocomplete = ({ onPlaceSelect, placeholder }: Props) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const places = useMapsLibrary('places');
+  const [fallbackQuery, setFallbackQuery] = useState('');
+  const [fallbackResults, setFallbackResults] = useState<PlaceResult[]>([]);
+  const [usingFallback, setUsingFallback] = useState(false);
+
+  async function handleFeloSearch(query: string) {
+    if (!query.trim()) return;
+    try {
+      const results = await feloSearchService.search(query);
+      setFallbackResults(results);
+    } catch (err) {
+      console.warn('Felo Search failed:', err);
+      setFallbackResults([]);
+    }
+  }
 
   useEffect(() => {
     if (!places || !containerRef.current) return;
@@ -18,33 +34,79 @@ export const PlaceAutocomplete = ({ onPlaceSelect, defaultValue = '', placeholde
     containerRef.current.innerHTML = '';
 
     if (!(places as any).PlaceAutocompleteElement) {
-      console.warn('Google Maps PlaceAutocompleteElement is not available.');
+      console.warn('Google Maps PlaceAutocompleteElement unavailable, switching to fallback.');
+      setUsingFallback(true);
       return;
     }
 
-    const autocompleteElement = new (places as any).PlaceAutocompleteElement();
-    
-    // 支援 Placeholder
+    let autocompleteElement: any;
+    try {
+      autocompleteElement = new (places as any).PlaceAutocompleteElement();
+    } catch (err) {
+      console.warn('Failed to create PlaceAutocompleteElement:', err);
+      setUsingFallback(true);
+      return;
+    }
+
     if (placeholder) {
       autocompleteElement.setAttribute('placeholder', placeholder);
     }
-
     autocompleteElement.classList.add('premium-autocomplete-element');
-    
-    autocompleteElement.addEventListener('gmp-select', async (event: any) => {
-      const placePrediction = event.placePrediction;
-      if (!placePrediction) return;
 
-      const place = placePrediction.toPlace();
-      await place.fetchFields({ fields: ['displayName', 'formattedAddress'] });
-      
-      const name = place.displayName || place.formattedAddress || '';
-      onPlaceSelect(name, place.id);
+    autocompleteElement.addEventListener('gmp-select', async (event: any) => {
+      try {
+        const placePrediction = event.placePrediction;
+        if (!placePrediction) return;
+        const place = placePrediction.toPlace();
+        await place.fetchFields({ fields: ['displayName', 'formattedAddress'] });
+        const name = place.displayName || place.formattedAddress || '';
+        onPlaceSelect(name, place.id);
+      } catch (err) {
+        console.warn('Google Maps place fetch failed, switching to fallback:', err);
+        setUsingFallback(true);
+        throw new ApiTargetBlockedMapError();
+      }
     });
 
     containerRef.current.appendChild(autocompleteElement);
   }, [places, onPlaceSelect, placeholder]);
 
+  // Fallback UI using Felo Search
+  if (usingFallback) {
+    return (
+      <div className="relative w-full">
+        <div className="relative group">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 z-10 pointer-events-none" />
+          <input
+            value={fallbackQuery}
+            onChange={e => setFallbackQuery(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && handleFeloSearch(fallbackQuery)}
+            placeholder={placeholder ?? '搜尋岩館（備用搜尋）'}
+            className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-slate-50 text-sm outline-none focus:border-blue-500/50"
+          />
+        </div>
+        {fallbackResults.length > 0 && (
+          <ul className="absolute z-50 w-full mt-1 bg-slate-800 border border-white/10 rounded-xl overflow-hidden shadow-xl">
+            {fallbackResults.map((r, i) => (
+              <li
+                key={i}
+                className="px-4 py-3 text-sm text-slate-200 hover:bg-white/10 cursor-pointer"
+                onClick={() => {
+                  onPlaceSelect(r.name, r.placeId);
+                  setFallbackResults([]);
+                  setFallbackQuery(r.name);
+                }}
+              >
+                {r.name}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  }
+
+  // Primary Google Maps UI
   return (
     <div className="relative w-full autocomplete-group">
       <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 z-10 pointer-events-none icon-transition">
