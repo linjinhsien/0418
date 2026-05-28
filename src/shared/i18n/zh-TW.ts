@@ -23,6 +23,8 @@ const zhTW = {
     submit: '儲存記錄',
     sent: '完攀',
     attempt: '嘗試',
+    mapTitle: '攀岩地點全覽',
+    noLocations: '尚無地點資料',
     validation: {
       required: '此欄位為必填',
       invalidDate: '請輸入有效日期',

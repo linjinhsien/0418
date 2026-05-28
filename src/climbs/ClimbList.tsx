@@ -1,16 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { climbsService } from './climbsService';
 import { Climb } from './types';
 import { useTranslation } from 'react-i18next';
-import { Calendar, MapPin, Trophy, ChevronRight, Hash, Loader2, ChevronDown } from 'lucide-react';
+import { Calendar, MapPin, Hash, Loader2, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ClimbMap } from '@/components/ClimbMap';
+import { ClimbOverviewMap } from '@/components/ClimbOverviewMap';
 
 export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number }) {
   const { t } = useTranslation();
   const [climbs, setClimbs] = useState<Climb[]>([]);
   const [loading, setLoading] = useState(true);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  // T006: refs map for scrollIntoView
+  const itemRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   useEffect(() => {
     async function load() {
@@ -25,6 +28,14 @@ export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number 
     }
     load();
   }, [refreshTrigger]);
+
+  // T006: marker click → expand + scroll
+  function handleMarkerClick(id: string) {
+    setExpandedId(id);
+    setTimeout(() => {
+      itemRefs.current[id]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 50);
+  }
 
   const toggleExpand = (id: string) => {
     setExpandedId(expandedId === id ? null : id);
@@ -48,6 +59,13 @@ export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number 
 
   return (
     <div className="space-y-6">
+      {/* T005: overview map at top, activeId synced with expandedId */}
+      <ClimbOverviewMap
+        climbs={climbs}
+        activeId={expandedId}
+        onMarkerClick={handleMarkerClick}
+      />
+
       <div className="flex items-center justify-between pl-1">
         <h2 className="text-2xl font-black text-slate-50 flex items-center gap-2">
           <Hash className="w-6 h-6 text-blue-500" />
@@ -63,6 +81,7 @@ export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number 
           {climbs.map((climb, index) => (
             <motion.div
               key={climb.id}
+              ref={el => { itemRefs.current[climb.id] = el; }}
               layout
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -80,8 +99,8 @@ export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number 
                 <div className="flex-1 pl-2">
                   <div className="flex items-center gap-3 mb-2">
                     <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-tighter ${
-                      climb.result === 'sent' 
-                        ? 'bg-green-500/20 text-green-400 border border-green-500/30' 
+                      climb.result === 'sent'
+                        ? 'bg-green-500/20 text-green-400 border border-green-500/30'
                         : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
                     }`}>
                       {t(`climbList.${climb.result}`)}
@@ -113,7 +132,6 @@ export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number 
                 </div>
               </div>
 
-              {/* Expanded Content */}
               <AnimatePresence>
                 {expandedId === climb.id && (
                   <motion.div
@@ -124,21 +142,21 @@ export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number 
                   >
                     <div className="pt-5 mt-5 border-t border-white-10">
                       {climb.location && (
-                        <ClimbMap 
-                          locationName={climb.location} 
-                          locationId={climb.locationId} 
+                        <ClimbMap
+                          locationName={climb.location}
+                          locationId={climb.locationId}
                         />
                       )}
-                      
+
                       {climb.notes && (
                         <div className="mt-4 p-4 bg-white-5 rounded-2xl border border-white-10 italic text-sm text-slate-200 leading-relaxed relative">
-                           <span className="absolute -top-2 left-4 px-2 bg-slate-800 text-[10px] text-slate-500 font-bold uppercase tracking-widest">心得紀錄</span>
+                          <span className="absolute -top-2 left-4 px-2 bg-slate-800 text-[10px] text-slate-500 font-bold uppercase tracking-widest">心得紀錄</span>
                           "{climb.notes}"
                         </div>
                       )}
 
                       <div className="mt-4 flex justify-end">
-                        <a 
+                        <a
                           href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(climb.location || '')}&query_place_id=${climb.locationId}`}
                           target="_blank"
                           rel="noopener noreferrer"

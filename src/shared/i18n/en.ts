@@ -23,6 +23,8 @@ const en = {
     submit: 'Save Climb',
     sent: 'Sent',
     attempt: 'Attempt',
+    mapTitle: 'Climb Locations',
+    noLocations: 'No location data',
     validation: {
       required: 'This field is required',
       invalidDate: 'Please enter a valid date',
