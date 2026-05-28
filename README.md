@@ -10,7 +10,7 @@
 
 > AI-powered climbing companion — log routes, track progress, and get Gemini-powered suggestions.
 
-**Branch**: `001-climber-app` | **Started**: 2026-04-14 | **Last updated**: 2026-04-18
+**Branch**: `main` | **Started**: 2026-04-14 | **Last updated**: 2026-05-28
 
 ---
 
@@ -242,6 +242,7 @@ Spec source of truth: `specs/001-climber-app/`
 | 2026-04-16 | tasks.md and plan.md established; kiro prompts added; merged to main; listed all agents; shared login data setup |
 | 2026-04-17 | Full migration Expo → React Web + Vite; Phase 1–6 all complete; Firebase, Gemini, Maps integrated; 27 tests passing; fixed `npm run dev`; killed stale servers; renamed codex → `.coder`; speckit.implement ran; Issues #2/#3/#4 fixed |
 | 2026-04-18 | Places API (New) upgrade, Semantic Kernel orchestrator, streaming UX, locationId persistence; Playwright installed; new branch created; daily reports generated |
+| 2026-05-28 | 002-maps-ai-enhancements: Felo Search fallback, Gemini 2.5 Flash upgrade, SK orchestrator; 003-map-climb-history: ClimbOverviewMap, bidirectional interaction; 004-map-embed-refactor: ClimbLocationMap iframe embed, ClimbMap removed, ClimbList decoupled; issues #41 #42 closed; merged to main; daily report generated |
 
 ### Speckit Command Execution Log
 
@@ -263,6 +264,16 @@ Spec source of truth: `specs/001-climber-app/`
 | 04-18 | gemini | `speckit.specify` | Places API (New) 升級，建立 fix branch + merge |
 | 04-18 | kiro | `speckit.checklist` | Run 2 需求品質檢查清單（CHK001–CHK026） |
 | 04-18 | kiro | `speckit.analyze` | 跨 spec/plan/tasks 一致性分析（A1–A10） |
+| 05-28 | gemini | `speckit.specify` | 002-maps-ai-enhancements 規格制定 |
+| 05-28 | gemini | `speckit.plan` | 002-maps-ai-enhancements 計畫制定 |
+| 05-28 | gemini | `speckit.tasks` | 002-maps-ai-enhancements 任務清單生成 |
+| 05-28 | gemini | `speckit.implement` | 002-maps-ai-enhancements T001–T013 實作 |
+| 05-28 | gemini | `speckit.specify` | 003-map-climb-history 規格制定 |
+| 05-28 | gemini | `speckit.plan` | 003-map-climb-history 計畫制定 |
+| 05-28 | gemini | `speckit.tasks` | 003-map-climb-history 任務清單生成 |
+| 05-28 | gemini | `speckit.implement` | 003-map-climb-history T001–T010 實作 |
+| 05-28 | gemini | `speckit.specify` | 004-map-embed-refactor 規格、計畫與任務制定 |
+| 05-28 | gemini | `speckit.daily-report` | 生成 2026-05-28 每日進度報告 |
 
 ### Unified Activity Log (Git + Gemini CLI + Kiro CLI — UTC+8)
 
@@ -346,6 +357,42 @@ Spec source of truth: `specs/001-climber-app/`
 | 04-18 | gemini | Places API (New) upgrade; Maps debugging; server stopped |
 | 04-18 | gemini | Browser MCP test; Playwright agentic UI testing reference |
 | 04-18 | gemini | Daily reports 0414–now (UTC+8) generated |
+| 05-28 | gemini | feat(002): maps-ai-enhancements — Felo fallback, Gemini 2.5 Flash, streaming |
+| 05-28 | gemini | feat(003): map-climb-history — ClimbOverviewMap, bidirectional interaction |
+| 05-28 | gemini | speckit.specify — 004-map-embed-refactor spec/plan/tasks |
+| 05-28 | git | feat(#41 #42) — ClimbLocationMap iframe embed, ClimbMap removed |
+| 05-28 | git | fix: rewrite ClimbList to fix broken JSX nesting |
+| 05-28 | git | merge: 004-map-embed-refactor → main |
+| 05-28 | gemini | 生成 2026-05-28 每日進度報告 |
+| 05-28 | gemini | 配置 GitHub Actions (CI, CodeQL, Dependabot) 與安全性防護 |
+
+---
+
+## GitHub Actions & Security
+
+本專案已配置以下自動化與安全性防護措施：
+
+### 1. 自動化工作流 (GitHub Actions)
+- **CI (ci.yml)**：每當 `push` 或 `pull_request` 到 `main` 分支時，自動執行：
+  - `npm ci` 安裝環境
+  - `tsc --noEmit` 進行全域型別檢查
+  - `npm run test` 執行單元測試
+  - `npm run build` 確認專案可順利構建
+- **CodeQL (codeql.yml)**：每週及每次 PR 時自動執行靜態程式碼分析 (SAST)，偵測潛在的安全漏洞（如注入攻擊等）。
+- **Dependabot (dependabot.yml)**：自動掃描相依套件漏洞並定期提交更新 PR。
+
+### 2. 安全性建議事項
+為了確保專案安全，建議在 GitHub 倉庫設定中手動啟用以下功能：
+- **Branch Protection Rules**：
+  - 開啟 `Require status checks to pass before merging`。
+  - 選取 `CI` 作為必要檢查項。
+  - 開啟 `Require pull request reviews before merging`。
+- **Secrets Scanning**：確保 GitHub 的 `Secret scanning` 已開啟，以防止金鑰外洩。
+
+### 3. 環境變數保護
+- `.env.local` 已加入 `.gitignore`，**絕對禁止**將 API Key 提交至 Git。
+- 在 GitHub Actions 中，請確保在 `Settings > Secrets and variables > Actions` 中配置對應的環境變數（如需在 CI 中執行整合測試）。
+
 
 ---
 
