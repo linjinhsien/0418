@@ -4,7 +4,7 @@ import { Climb } from './types';
 import { useTranslation } from 'react-i18next';
 import { Calendar, MapPin, Hash, Loader2, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ClimbMap } from '@/components/ClimbMap';
+import { ClimbLocationMap } from '@/components/ClimbLocationMap';
 import { ClimbOverviewMap } from '@/components/ClimbOverviewMap';
 
 export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number }) {
@@ -12,7 +12,6 @@ export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number 
   const [climbs, setClimbs] = useState<Climb[]>([]);
   const [loading, setLoading] = useState(true);
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  // T006: refs map for scrollIntoView
   const itemRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   useEffect(() => {
@@ -29,7 +28,6 @@ export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number 
     load();
   }, [refreshTrigger]);
 
-  // T006: marker click → expand + scroll
   function handleMarkerClick(id: string) {
     setExpandedId(id);
     setTimeout(() => {
@@ -59,7 +57,6 @@ export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number 
 
   return (
     <div className="space-y-6">
-      {/* T005: overview map at top, activeId synced with expandedId */}
       <ClimbOverviewMap
         climbs={climbs}
         activeId={expandedId}
@@ -142,30 +139,17 @@ export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number 
                   >
                     <div className="pt-5 mt-5 border-t border-white-10">
                       {climb.location && (
-                        <ClimbMap
+                        <ClimbLocationMap
                           locationName={climb.location}
                           locationId={climb.locationId}
                         />
                       )}
-
                       {climb.notes && (
                         <div className="mt-4 p-4 bg-white-5 rounded-2xl border border-white-10 italic text-sm text-slate-200 leading-relaxed relative">
                           <span className="absolute -top-2 left-4 px-2 bg-slate-800 text-[10px] text-slate-500 font-bold uppercase tracking-widest">心得紀錄</span>
                           "{climb.notes}"
                         </div>
                       )}
-
-                      <div className="mt-4 flex justify-end">
-                        <a
-                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(climb.location || '')}&query_place_id=${climb.locationId}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="text-xs font-bold text-blue-400 hover:text-blue-300 bg-blue-500/10 px-4 py-2 rounded-xl border border-blue-500/20 transition-all"
-                        >
-                          在 Google 地圖中開啟
-                        </a>
-                      </div>
                     </div>
                   </motion.div>
                 )}

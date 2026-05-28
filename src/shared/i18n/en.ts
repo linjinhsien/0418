@@ -37,6 +37,9 @@ const en = {
     sent: 'Sent',
     attempt: 'Attempt',
   },
+  climbLocationMap: {
+    title: 'Climb location map',
+  },
   dashboard: {
     title: 'Dashboard',
     totalClimbs: 'Total Climbs',

@@ -37,6 +37,9 @@ const zhTW = {
     sent: '完攀',
     attempt: '嘗試',
   },
+  climbLocationMap: {
+    title: '攀岩地點地圖',
+  },
   dashboard: {
     title: '儀表板',
     totalClimbs: '總攀岩次數',
