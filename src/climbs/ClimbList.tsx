@@ -12,7 +12,6 @@ export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number 
   const [climbs, setClimbs] = useState<Climb[]>([]);
   const [loading, setLoading] = useState(true);
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  // T006: refs map for scrollIntoView
   const itemRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   useEffect(() => {
@@ -29,7 +28,6 @@ export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number 
     load();
   }, [refreshTrigger]);
 
-  // T006: marker click → expand + scroll
   function handleMarkerClick(id: string) {
     setExpandedId(id);
     setTimeout(() => {
@@ -59,7 +57,6 @@ export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number 
 
   return (
     <div className="space-y-6">
-      {/* T005: overview map at top, activeId synced with expandedId */}
       <ClimbOverviewMap
         climbs={climbs}
         activeId={expandedId}
@@ -142,15 +139,17 @@ export default function ClimbList({ refreshTrigger }: { refreshTrigger?: number 
                   >
                     <div className="pt-5 mt-5 border-t border-white-10">
                       {climb.location && (
-                        <ClimbLocationMap locationName={climb.location} locationId={climb.locationId} />
+                        <ClimbLocationMap
+                          locationName={climb.location}
+                          locationId={climb.locationId}
+                        />
                       )}
-
                       {climb.notes && (
                         <div className="mt-4 p-4 bg-white-5 rounded-2xl border border-white-10 italic text-sm text-slate-200 leading-relaxed relative">
                           <span className="absolute -top-2 left-4 px-2 bg-slate-800 text-[10px] text-slate-500 font-bold uppercase tracking-widest">心得紀錄</span>
                           "{climb.notes}"
                         </div>
-                      </div>
+                      )}
                     </div>
                   </motion.div>
                 )}
